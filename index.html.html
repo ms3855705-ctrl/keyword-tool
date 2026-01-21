@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Google & TikTok Trending Tool</title>
+    <style>
+        :root { --neon: #00f2ff; --bg: #0a0a0c; --card: #161b22; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: #c9d1d9; padding: 20px; display: flex; justify-content: center; }
+        .box { width: 100%; max-width: 850px; background: var(--card); padding: 30px; border-radius: 15px; border: 1px solid #30363d; box-shadow: 0 20px 50px rgba(0,0,0,0.5); }
+        h2 { text-align: center; color: var(--neon); font-size: 24px; text-transform: uppercase; letter-spacing: 2px; }
+        .input-group { position: relative; margin-bottom: 25px; }
+        input { width: 100%; padding: 15px; background: #0d1117; border: 1px solid #30363d; border-radius: 8px; color: white; font-size: 18px; outline: none; box-sizing: border-box; }
+        input:focus { border-color: var(--neon); box-shadow: 0 0 10px rgba(0, 242, 255, 0.2); }
+        .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        button { padding: 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; transition: 0.3s; color: #000; background: var(--neon); }
+        button:hover { background: #00c8d4; transform: scale(1.02); }
+        .tag-btn { background: #bf91ff; }
+        .output-container { margin-top: 25px; }
+        #status { font-size: 12px; color: #8b949e; margin-bottom: 5px; }
+        .result-area { background: #0d1117; padding: 20px; border-radius: 8px; border: 1px solid #30363d; height: 300px; overflow-y: auto; font-family: 'Consolas', monospace; white-space: pre-wrap; color: #58a6ff; line-height: 1.6; }
+        .copy-all { margin-top: 15px; width: 100%; background: #238636; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>🔥 Live Trending Engine</h2>
+    <div class="input-group">
+        <input type="text" id="kwInput" placeholder="Enter keyword (e.g. Gents Hoodie)...">
+    </div>
+
+    <div class="btn-row">
+        <button onclick="fetchLiveTrends()">Get Google Live Keywords</button>
+        <button class="tag-btn" onclick="generateViralTags()">Generate Viral #Tags</button>
+    </div>
+
+    <div class="output-container">
+        <div id="status">Ready to fetch...</div>
+        <div id="resultBox" class="result-area">Live data ekhane ashbe...</div>
+        <button class="copy-all" onclick="copyData()">Copy All Keywords</button>
+    </div>
+</div>
+
+<script>
+    // Google Autocomplete API Proxy trick
+    async function fetchLiveTrends() {
+        const query = document.getElementById('kwInput').value.trim();
+        const status = document.getElementById('status');
+        const resultBox = document.getElementById('resultBox');
+
+        if (!query) { alert("Age keyword likho!"); return; }
+
+        status.innerText = "Fetching live trending data from Google...";
+        resultBox.innerText = "Loading...";
+
+        try {
+            // Google suggestion API call (JSONP workaround pattern)
+            const url = `https://suggestqueries.google.com/complete/search?client=firefox&q=${encodeURIComponent(query)}`;
+            
+            // Fetching via a free proxy to bypass CORS
+            const response = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(url)}`);
+            const data = await response.json();
+            const suggestions = JSON.parse(data.contents)[1];
+
+            if (suggestions.length === 0) {
+                resultBox.innerText = "No live trends found. Try another word!";
+            } else {
+                // Expanding the suggestions with trending modifiers
+                let expanded = [...suggestions];
+                const modifiers = ["price in BD", "near me", "2026 collection", "review", "wholesale", "low price"];
+                
+                suggestions.forEach(s => {
+                    modifiers.forEach(m => expanded.push(`${s} ${m}`));
+                });
+
+                resultBox.innerText = expanded.join(',\n');
+                status.innerText = `Found ${expanded.length} trending combinations!`;
+            }
+        } catch (error) {
+            status.innerText = "Error fetching live data. Showing offline trends instead.";
+            // Offline fallback if internet/proxy fails
+            resultBox.innerText = `${query} price, ${query} online, ${query} shop, ${query} bd, best ${query} 2026`;
+        }
+    }
+
+    function generateViralTags() {
+        const query = document.getElementById('kwInput').value.trim().replace(/\s+/g, '');
+        if (!query) return;
+        
+        const platformTrends = ["TikTokBD", "ViralVideo", "TrendingNow", "FacebookMarket", "OutfitOfTheDay", "Fashion2026", "Deals"];
+        let tags = [`#${query}`, `#${query}BD`, `#${query}Style`];
+        
+        platformTrends.forEach(pt => tags.push(`#${query}${pt}`));
+        for(let i=0; i<50; i++) { tags.push(`#${query}${Math.floor(Math.random()*99)}`); }
+        
+        document.getElementById('resultBox').innerText = tags.join(' ');
+        document.getElementById('status').innerText = "Viral Tags Generated!";
+    }
+
+    function copyData() {
+        const text = document.getElementById('resultBox').innerText;
+        navigator.clipboard.writeText(text);
+        alert("Copied to clipboard!");
+    }
+</script>
+
+</body>
+</html>
